@@ -1,3 +1,5 @@
+import 'package:ecom_app/application/providers/cart.providers.dart';
+import 'package:ecom_app/ui/pages/cart.page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecom_app/application/providers/products.providers.dart';
@@ -9,12 +11,26 @@ class ProductsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allProducts = ref.watch(searchProductsProvider);
     final keyword = ref.watch(searchKeywordStateProvider);
+    final cart = ref.watch(cartProvider);
     TextEditingController searchProductsController = TextEditingController(
-      text: keyword
+      text: keyword,
     );
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        title: Text("Products"),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CartPage()),
+              );
+            },
+            icon: Icon(Icons.shopping_cart),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -25,7 +41,8 @@ class ProductsPage extends ConsumerWidget {
                   Expanded(
                     child: TextFormField(
                       onFieldSubmitted: (value) {
-                        ref.read(searchKeywordStateProvider.notifier).state=value;
+                        ref.read(searchKeywordStateProvider.notifier).state =
+                            value;
                       },
                       controller: searchProductsController,
                       decoration: InputDecoration(
@@ -36,7 +53,10 @@ class ProductsPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+                  IconButton(onPressed: () {
+                    String kw = searchProductsController.text;
+                    ref.read(searchKeywordStateProvider.notifier).state = kw;
+                  }, icon: Icon(Icons.search)),
                 ],
               ),
             ),
@@ -58,12 +78,19 @@ class ProductsPage extends ConsumerWidget {
                                 Text("${allProducts[index].name}"),
                                 Text("${allProducts[index].price} MAD"),
                                 Text("${allProducts[index].quantity} Units"),
+                                if (!cart.contains(allProducts[index]))
                                 TextButton(
                                   onPressed: () {
-                                    String kw = searchProductsController.text;
-                                    ref.read(searchKeywordStateProvider.notifier).state=kw;
+                                    ref.read(cartProvider.notifier).addProduct(allProducts[index]);
                                   },
                                   child: Text("Add to cart"),
+                                )
+                                else
+                                 TextButton(
+                                  onPressed: () {
+                                    ref.read(cartProvider.notifier).removeProduct(allProducts[index]);
+                                  },
+                                  child: Text("Remove from cart"),
                                 ),
                               ],
                             ),
