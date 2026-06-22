@@ -8,9 +8,9 @@ class ProductsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allProducts = ref.watch(searchProductsProvider);
-    final keywordStateprovider = ref.watch(searchKeywordStateProvider);
+    final keyword = ref.watch(searchKeywordStateProvider);
     TextEditingController searchProductsController = TextEditingController(
-      text: keywordStateprovider
+      text: keyword
     );
 
     return Scaffold(
@@ -24,6 +24,9 @@ class ProductsPage extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: TextFormField(
+                      onFieldSubmitted: (value) {
+                        ref.read(searchKeywordStateProvider.notifier).state=value;
+                      },
                       controller: searchProductsController,
                       decoration: InputDecoration(
                         hintText: "Product name search",
@@ -56,7 +59,10 @@ class ProductsPage extends ConsumerWidget {
                                 Text("${allProducts[index].price} MAD"),
                                 Text("${allProducts[index].quantity} Units"),
                                 TextButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    String kw = searchProductsController.text;
+                                    ref.read(searchKeywordStateProvider.notifier).state=kw;
+                                  },
                                   child: Text("Add to cart"),
                                 ),
                               ],
