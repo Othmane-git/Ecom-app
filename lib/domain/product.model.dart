@@ -5,13 +5,14 @@ class Product {
   final int quantity;
   final String photo;
   final bool selected;
+
   Product({
     required this.id,
     required this.name,
     required this.price,
-    required this.quantity,
+    this.quantity = 1,
     required this.photo,
-    required this.selected,
+    this.selected = false,
   });
 
   Product copyWith({
